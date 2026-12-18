@@ -1,0 +1,1 @@
+let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const seen=new Map();for(const o of JSON.parse(s))if(!seen.has(o.id))seen.set(o.id,o);process.stdout.write(JSON.stringify([...seen.values()].sort((a,b)=>a.id-b.id)))});
