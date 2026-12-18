@@ -3,72 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Emberfall Duels — a tiny card game</title>
+<title>Steam &amp; Skewers — Night Market Card Duel</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(1200px 700px at 50% -10%,#3b2a5e 0%,#1b1430 55%,#0e0a1c 100%);color:#f3ead8;min-height:100vh;padding:18px}
-  .wrap{max-width:980px;margin:0 auto}
-  h1{text-align:center;font-size:34px;letter-spacing:2px;color:#ffd98a;text-shadow:0 2px 14px rgba(255,160,60,.45)}
-  .sub{text-align:center;color:#cbb8e8;margin:6px 0 16px;font-style:italic}
-  .arena{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-  .fighter{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,217,138,.35);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .fighter h2{font-size:20px;display:flex;justify-content:space-between;align-items:center}
-  .avatar{font-size:34px}
-  .bar{height:16px;background:#2a2144;border-radius:9px;overflow:hidden;margin:10px 0 6px;border:1px solid rgba(255,255,255,.15)}
-  .hp{height:100%;background:linear-gradient(90deg,#ff7a59,#ffb35c);transition:width .45s ease}
-  .stats{display:flex;gap:14px;font-size:14px;color:#e8dcff;flex-wrap:wrap}
-  .stats b{color:#ffd98a}
-  .status{text-align:center;min-height:26px;font-size:17px;color:#ffe9b8;margin:4px 0 10px}
-  .hand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:196px}
-  .card{width:150px;height:196px;border-radius:14px;padding:12px;cursor:pointer;position:relative;color:#241733;
-    background:linear-gradient(165deg,#fff6df,#f3dfae);border:2px solid #caa45c;box-shadow:0 10px 22px rgba(0,0,0,.45);
-    transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:column}
-  .card:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 18px 30px rgba(0,0,0,.5)}
-  .card.disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
-  .card.disabled:hover{transform:none}
-  .card .cost{position:absolute;top:-10px;left:-10px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fd8ff,#2f7fd0);color:#fff;
-    display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;border:2px solid #dff2ff;box-shadow:0 4px 10px rgba(0,0,0,.4)}
-  .card .icon{font-size:42px;text-align:center;margin:8px 0 4px}
-  .card .name{font-weight:bold;text-align:center;font-size:16px;line-height:1.15}
-  .card .elem{text-align:center;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#7a5a1e;margin:3px 0 6px}
+  body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:#fff8ec;min-height:100vh;padding:14px;
+    background:
+      radial-gradient(900px 420px at 50% -120px,rgba(255,190,80,.35),transparent 60%),
+      repeating-linear-gradient(90deg,#0d3b3e 0 90px,#0a3235 90px 180px),
+      #0a3235}
+  .wrap{max-width:1020px;margin:0 auto}
+  /* string lights */
+  .lights{display:flex;justify-content:space-between;padding:2px 6px 0}
+  .lights i{width:13px;height:13px;border-radius:50%;display:block;box-shadow:0 0 14px 4px currentColor;animation:twinkle 1.6s ease-in-out infinite alternate}
+  .lights i:nth-child(4n+1){color:#ffd166;background:#ffd166}
+  .lights i:nth-child(4n+2){color:#ef476f;background:#ef476f;animation-delay:.4s}
+  .lights i:nth-child(4n+3){color:#06d6a0;background:#06d6a0;animation-delay:.8s}
+  .lights i:nth-child(4n){color:#4cc9f0;background:#4cc9f0;animation-delay:1.2s}
+  @keyframes twinkle{from{opacity:.55;transform:translateY(0)}to{opacity:1;transform:translateY(3px)}}
+  h1{text-align:center;font-size:40px;letter-spacing:1px;color:#ffe29a;text-shadow:0 3px 0 #b33a3a,0 8px 22px rgba(0,0,0,.5);margin-top:6px}
+  .sub{text-align:center;color:#ffe9c9;margin:4px 0 10px;font-size:16px}
+  /* signature mechanism banner: readable in the first screenshot */
+  .mechanism{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 auto 14px;max-width:860px}
+  .mechanism .chip{background:#fff3d6;color:#5b2c14;border:2px dashed #e07a3f;border-radius:999px;padding:8px 16px;font-weight:bold;font-size:15px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .mechanism .chip.hot{background:#ef476f;color:#fff;border-color:#ffd166;animation:pulse 1s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .arena{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-bottom:10px}
+  .stall{position:relative;border-radius:18px;padding:26px 16px 14px;box-shadow:0 14px 30px rgba(0,0,0,.45);overflow:hidden;background:linear-gradient(170deg,#fff8ec,#ffe8c2);color:#4a2410}
+  .stall:before{content:"";position:absolute;inset:0 0 auto 0;height:20px;
+    background:repeating-linear-gradient(90deg,#e63946 0 34px,#fff3d6 34px 68px);border-bottom:3px solid #b33a3a}
+  .stall.foe{background:linear-gradient(170deg,#e8f6f3,#cdeee6)}
+  .stall h2{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .avatar{font-size:38px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+  .bar{height:18px;background:#7a4a2b33;border:2px solid #b33a3a55;border-radius:999px;overflow:hidden;margin:10px 0 7px}
+  .hp{height:100%;background:repeating-linear-gradient(45deg,#ef476f 0 14px,#f78fb0 14px 28px);transition:width .5s cubic-bezier(.2,1.4,.4,1)}
+  .stats{display:flex;gap:12px;font-size:14px;flex-wrap:wrap}
+  .stats b{color:#b33a3a}
+  .vs{align-self:center;text-align:center;font-weight:900;font-size:22px;color:#ffd166;text-shadow:0 2px 0 #b33a3a}
+  .vs .turn{display:block;font-size:13px;color:#fff8ec;background:#b33a3a;border-radius:999px;padding:4px 10px;margin-top:6px;text-shadow:none}
+  .status{text-align:center;min-height:28px;font-size:18px;font-weight:bold;color:#ffe29a;margin:2px 0 6px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .hand{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:218px;padding-top:16px}
+  .card{width:152px;height:208px;border-radius:16px;padding:12px;cursor:pointer;position:relative;color:#43220e;
+    border:3px solid #8a4b21;box-shadow:0 12px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;
+    transform:rotate(var(--tilt,0deg)) translateY(var(--lift,0px));
+    transition:transform .18s cubic-bezier(.2,1.6,.4,1),box-shadow .18s;
+    animation:deal .45s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms)}
+  @keyframes deal{from{opacity:0;transform:translateY(46px) rotate(9deg) scale(.85)}to{opacity:1}}
+  .card:hover{transform:translateY(-16px) rotate(0deg) scale(1.05);box-shadow:0 24px 38px rgba(0,0,0,.55);z-index:3}
+  .card.disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.55)}
+  .card.disabled:hover{transform:rotate(var(--tilt,0deg))}
+  .card.chainable{outline:3px solid #ffd166;outline-offset:2px}
+  .card .cost{position:absolute;top:-12px;left:-12px;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:900;font-size:18px;
+    background:radial-gradient(circle at 35% 30%,#7ee0d2,#0e7c86);border:3px solid #fff3d6;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(0,0,0,.4)}
+  .card .icon{font-size:46px;text-align:center;margin:10px 0 2px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.25))}
+  .card .name{font-weight:900;text-align:center;font-size:16px;line-height:1.15}
+  .card .flavor{text-align:center;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;margin:4px 0 6px}
   .card .text{font-size:13px;text-align:center;line-height:1.35;flex:1}
-  .card.fire{background:linear-gradient(165deg,#ffe3d3,#f7b98a);border-color:#d97b3f}
-  .card.tide{background:linear-gradient(165deg,#dff3ff,#a8d4f0);border-color:#4a90c4}
-  .card.thorn{background:linear-gradient(165deg,#e6f7dc,#b5dfa0);border-color:#6aa84f}
-  .card.star{background:linear-gradient(165deg,#f0e2ff,#c9a8f0);border-color:#8a5fc0}
-  .controls{display:flex;gap:12px;justify-content:center;margin:16px 0}
-  button{font-family:inherit;font-size:16px;padding:11px 26px;border-radius:999px;border:1px solid #ffd98a;cursor:pointer;
-    background:linear-gradient(180deg,#ffcf7d,#f0a845);color:#3a2403;font-weight:bold;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-  button:hover{filter:brightness(1.07)}
-  button:disabled{opacity:.5;cursor:not-allowed}
-  button.ghost{background:transparent;color:#ffd98a}
-  .log{background:rgba(0,0,0,.32);border:1px solid rgba(255,217,138,.25);border-radius:14px;padding:12px 16px;height:118px;overflow-y:auto;font-size:14px;line-height:1.55}
-  .log .you{color:#a8e6a1}.log .foe{color:#ffb3a0}.log .sys{color:#cbb8e8;font-style:italic}
-  .rules{margin-top:14px;background:rgba(255,255,255,.05);border-radius:14px;padding:14px 18px;font-size:14px;line-height:1.6;color:#e8dcff}
-  .rules b{color:#ffd98a}
-  .overlay{position:fixed;inset:0;background:rgba(8,5,18,.78);display:none;align-items:center;justify-content:center;z-index:10}
+  .card .bonus{display:none;text-align:center;font-weight:900;color:#b3003b;background:#ffd166;border-radius:999px;padding:2px 8px;font-size:13px}
+  .card.chainable .bonus{display:block}
+  .card.spicy{background:linear-gradient(165deg,#ffe0d6,#ffb59d);border-color:#d64533}.card.spicy .flavor{color:#b3271a}
+  .card.sweet{background:linear-gradient(165deg,#fff3c9,#ffd98a);border-color:#c98a1b}.card.sweet .flavor{color:#96650a}
+  .card.sour{background:linear-gradient(165deg,#f2ffd9,#cdea9d);border-color:#6aa84f}.card.sour .flavor{color:#47702f}
+  .card.smoky{background:linear-gradient(165deg,#e6e0ff,#bdb0f2);border-color:#6c5bb5}.card.smoky .flavor{color:#4c3f8f}
+  .controls{display:flex;gap:12px;justify-content:center;margin:14px 0}
+  button{font-family:inherit;font-size:17px;padding:12px 30px;border-radius:999px;border:3px solid #ffd166;cursor:pointer;font-weight:900;
+    background:linear-gradient(180deg,#ff8fa3,#ef476f);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.45);transition:transform .12s}
+  button:hover{transform:translateY(-2px) scale(1.03)}button:active{transform:scale(.97)}
+  button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  button.ghost{background:transparent;color:#ffd166}
+  .log{background:rgba(0,0,0,.38);border:2px solid #ffd16655;border-radius:16px;padding:12px 16px;height:112px;overflow-y:auto;font-size:14px;line-height:1.55}
+  .log .you{color:#9bf0c0}.log .foe{color:#ffb3c1}.log .sys{color:#ffe29a;font-style:italic}
+  .rules{margin-top:14px;background:rgba(255,248,236,.1);border:2px dashed #ffd16666;border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.65}
+  .rules b{color:#ffd166}
+  .overlay{position:fixed;inset:0;background:rgba(4,26,28,.8);display:none;align-items:center;justify-content:center;z-index:10}
   .overlay.show{display:flex}
-  .modal{background:linear-gradient(165deg,#2e2150,#1b1430);border:2px solid #ffd98a;border-radius:20px;padding:36px 44px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-  .modal .big{font-size:52px}.modal h2{font-size:32px;color:#ffd98a;margin:8px 0}
-  .shake{animation:shake .4s}@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-  @media(max-width:640px){.arena{grid-template-columns:1fr}.card{width:128px;height:176px}}
+  .modal{background:linear-gradient(170deg,#fff8ec,#ffe0b3);color:#4a2410;border:4px solid #e63946;border-radius:24px;padding:36px 46px;text-align:center;box-shadow:0 28px 64px rgba(0,0,0,.65);animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal .big{font-size:56px}.modal h2{font-size:34px;color:#b33a3a;margin:8px 0}
+  .shake{animation:shake .42s}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px) rotate(-1deg)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+  .float-num{position:fixed;z-index:20;font-weight:900;font-size:30px;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.45);
+    animation:floatUp 1s ease-out forwards}
+  @keyframes floatUp{from{opacity:1;transform:translateY(0) scale(.8)}30%{transform:translateY(-26px) scale(1.25)}to{opacity:0;transform:translateY(-78px) scale(1)}}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:15}
+  @media(max-width:700px){.arena{grid-template-columns:1fr}.vs{display:none}.card{width:132px;height:192px}h1{font-size:30px}}
 </style>
 </head>
 <body>
+<canvas id="confetti"></canvas>
 <div class="wrap">
-  <h1>🔥 EMBERFALL DUELS 🌊</h1>
-  <p class="sub">Chain the same element to kindle combo sparks. First duelist to fall loses.</p>
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>🍢 STEAM &amp; SKEWERS 🍜</h1>
+  <p class="sub">A night-market card duel: two rival food stalls, one crowd to win over.</p>
+
+  <div class="mechanism" aria-label="Core rule">
+    <span class="chip">🌶️🍯🍋🍢 Chain the SAME flavor</span>
+    <span class="chip hot">2nd card +2 power</span>
+    <span class="chip hot">3rd card +4 power</span>
+    <span class="chip">3 ⚡ stove heat / turn</span>
+    <span class="chip">First stall to 0 ❤️ reputation loses</span>
+  </div>
 
   <div class="arena">
-    <div class="fighter" id="foeBox">
-      <h2><span><span class="avatar">🦉</span> Sage Owl, Rival</span><span id="foeHpText"></span></h2>
+    <div class="stall foe" id="foeBox">
+      <h2><span><span class="avatar">🦝</span> Auntie Raccoon's Stall</span><span id="foeHpText"></span></h2>
       <div class="bar"><div class="hp" id="foeHp"></div></div>
-      <div class="stats"><span>🛡️ Shield <b id="foeShield">0</b></span><span>🃏 Cards <b id="foeCards">0</b></span><span>🔥 Burn <b id="foeBurn">0</b></span></div>
+      <div class="stats"><span>🧤 Apron guard <b id="foeShield">0</b></span><span>🃏 Cards <b id="foeCards">0</b></span><span>🌶️ Too-spicy <b id="foeBurn">0</b></span></div>
     </div>
-    <div class="fighter" id="youBox">
-      <h2><span><span class="avatar">🦊</span> You, Ember Fox</span><span id="youHpText"></span></h2>
+    <div class="vs">VS<span class="turn" id="turnBadge">Turn 1</span></div>
+    <div class="stall" id="youBox">
+      <h2><span><span class="avatar">🐼</span> Your Stall</span><span id="youHpText"></span></h2>
       <div class="bar"><div class="hp" id="youHp"></div></div>
-      <div class="stats"><span>🛡️ Shield <b id="youShield">0</b></span><span>⚡ Energy <b id="energy">0</b></span><span>✨ Combo <b id="combo">—</b></span><span>📚 Deck <b id="deckCount">0</b></span></div>
+      <div class="stats"><span>🧤 Apron guard <b id="youShield">0</b></span><span>⚡ Stove heat <b id="energy">0</b></span><span>🔗 Flavor chain <b id="combo">—</b></span><span>📚 Recipe deck <b id="deckCount">0</b></span></div>
     </div>
   </div>
 
@@ -76,60 +121,67 @@
   <div class="hand" id="hand"></div>
 
   <div class="controls">
-    <button id="endTurn">End Turn ▶</button>
-    <button id="restart" class="ghost">↻ New Duel</button>
+    <button id="endTurn">Ring the Bell ▶ End Turn</button>
+    <button id="restart" class="ghost">↻ New Night</button>
   </div>
 
   <div class="log" id="log"></div>
 
   <div class="rules">
-    <b>How to play:</b> You and the Sage Owl start at 24 HP. Each turn you gain <b>3 energy</b> (unspent energy is lost)
-    and draw up to a hand of 5. Click a card to play it. <b>Combo sparks:</b> playing two cards of the same element in one
-    turn makes the second one <b>+2 stronger</b>; a third makes it <b>+4</b>. Shields absorb damage before HP.
-    🔥 Burn deals damage at the start of the victim's turn, then fades by 1. When a deck runs out, the discard pile is
-    reshuffled. Reduce the Owl to 0 HP before it does the same to you!
+    <b>How to play:</b> Both stalls start at <b>24 ❤️ reputation</b>. Each turn you get <b>3 ⚡ stove heat</b>
+    (unspent heat cools off) and draw up to 5 recipe cards. Click a card to serve it.
+    <b>Flavor chain (the signature move):</b> serve two cards of the same flavor in one turn and the second is
+    <b>+2 stronger</b>; a third is <b>+4</b> — chainable cards glow gold and show their bonus.
+    🧤 Apron guard absorbs hits before reputation. 🌶️ Too-spicy stings at the start of the victim's turn, then fades by 1.
+    Empty deck? The discard pile is reshuffled. Win the crowd before Auntie Raccoon wins it from you!
   </div>
 </div>
 
 <div class="overlay" id="overlay">
   <div class="modal">
     <div class="big" id="endEmoji">🏆</div>
-    <h2 id="endTitle">Victory!</h2>
-    <p id="endText" style="margin-bottom:18px;color:#e8dcff"></p>
-    <button id="again">Play Again</button>
+    <h2 id="endTitle">Sold Out!</h2>
+    <p id="endText" style="margin-bottom:18px"></p>
+    <button id="again">Next Night ▶</button>
   </div>
 </div>
 
 <script>
 "use strict";
-// ---------- Card pool: [name, element, cost, icon, kind, amount, text] ----------
+/* Steam & Skewers — original single-file card duel. No external assets.
+   Juice techniques (card fan/deal transforms, hit shake, floating numbers,
+   confetti burst) are hand-written here, inspired by open-source projects
+   credited in README.md. Game state is kept separate from rendering,
+   in the spirit of turn-based state-machine design. */
+
+// ---------- Card pool: [name, flavor, cost, icon, kind, amount, text, rider] ----------
 const POOL = [
-  ["Ember Jab","fire",1,"🔥","damage",4,"Deal 4 damage."],
-  ["Cinder Wave","fire",2,"🌋","damage",7,"Deal 7 damage."],
-  ["Kindle","fire",1,"🕯️","burn",2,"Apply 2 Burn."],
-  ["Inferno Sigil","fire",3,"☄️","damage",11,"Deal 11 damage."],
-  ["Tide Slap","tide",1,"🌊","damage",3,"Deal 3 damage. Draw a card."],
-  ["Mist Veil","tide",1,"🌫️","shield",6,"Gain 6 Shield."],
-  ["Healing Rain","tide",2,"🌧️","heal",7,"Restore 7 HP."],
-  ["Riptide","tide",2,"🌀","damage",6,"Deal 6 damage. Gain 3 Shield."],
-  ["Thorn Lash","thorn",1,"🌿","damage",4,"Deal 4 damage."],
-  ["Bark Armor","thorn",2,"🌳","shield",10,"Gain 10 Shield."],
-  ["Sap Feast","thorn",2,"🍯","heal",6,"Restore 6 HP. Draw a card."],
-  ["Bramble Trap","thorn",1,"🪤","burn",1,"Apply 1 Burn. Gain 4 Shield."],
-  ["Star Bolt","star",2,"⭐","damage",8,"Deal 8 damage."],
-  ["Fate Twist","star",1,"🎲","draw",2,"Draw 2 cards."],
-  ["Nova Heart","star",3,"💜","heal",10,"Restore 10 HP."],
-  ["Meteor Wink","star",1,"🌠","damage",5,"Deal 5 damage."]
+  ["Chili Skewer","spicy",1,"🍢","damage",4,"Steal 4 ❤️ of crowd buzz."],
+  ["Volcano Hotpot","spicy",2,"🍲","damage",7,"Steal 7 ❤️ of crowd buzz."],
+  ["Ghost Pepper Dare","spicy",1,"🌶️","burn",2,"Apply 2 Too-spicy."],
+  ["Dragon Breath Noodles","spicy",3,"🍜","damage",11,"Steal 11 ❤️. The crowd gasps."],
+  ["Sour Plum Fizz","sour",1,"🥤","damage",3,"Steal 3 ❤️. Draw a card.","draw1"],
+  ["Pickle Shield Platter","sour",1,"🥒","shield",6,"Gain 6 🧤 Apron guard."],
+  ["Yuzu Shaved Ice","sour",2,"🍧","heal",7,"Restore 7 ❤️ reputation."],
+  ["Tamarind Splash","sour",2,"🍋","damage",6,"Steal 6 ❤️. Gain 3 🧤.","guard3"],
+  ["Honey Glaze Wings","sweet",1,"🍗","damage",4,"Steal 4 ❤️ of crowd buzz."],
+  ["Sugar Glass Armor","sweet",2,"🍭","shield",10,"Gain 10 🧤 Apron guard."],
+  ["Mango Sticky Rice","sweet",2,"🥭","heal",6,"Restore 6 ❤️. Draw a card.","draw1"],
+  ["Caramel Trap","sweet",1,"🍮","burn",1,"Apply 1 Too-spicy. Gain 4 🧤.","guard4"],
+  ["Charcoal Star Grill","smoky",2,"⭐","damage",8,"Steal 8 ❤️ of crowd buzz."],
+  ["Secret Sauce Swap","smoky",1,"🎲","draw",2,"Draw 2 recipe cards."],
+  ["Midnight Banquet","smoky",3,"🌙","heal",10,"Restore 10 ❤️ reputation."],
+  ["Smoke Signal Sausage","smoky",1,"🌭","damage",5,"Steal 5 ❤️ of crowd buzz."]
 ];
 const MAX_HP = 24, HAND_SIZE = 5, ENERGY_PER_TURN = 3;
-let S; // game state
+let S; // game state (pure data; render() paints it)
 
 function buildDeck(){
   const deck = [];
   for (const c of POOL){ deck.push({...card(c)}); deck.push({...card(c)}); }
   return shuffle(deck);
 }
-function card(c){ return {name:c[0],elem:c[1],cost:c[2],icon:c[3],kind:c[4],amount:c[5],text:c[6]}; }
+function card(c){ return {name:c[0],elem:c[1],cost:c[2],icon:c[3],kind:c[4],amount:c[5],text:c[6],rider:c[7]||null}; }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function fighter(){ return {hp:MAX_HP,shield:0,burn:0,deck:buildDeck(),hand:[],discard:[]}; }
 
@@ -138,8 +190,8 @@ function newGame(){
   draw(S.you, HAND_SIZE); draw(S.foe, HAND_SIZE);
   document.getElementById("log").innerHTML = "";
   document.getElementById("overlay").classList.remove("show");
-  log("sys","A new duel begins. The Sage Owl watches you over its spectacles…");
-  setStatus("Your turn — play cards, then End Turn.");
+  log("sys","The night market opens. Auntie Raccoon is already fanning her grill…");
+  setStatus("Your turn — serve cards, chain a flavor, then ring the bell.");
   render();
 }
 function draw(f,n){
@@ -162,40 +214,41 @@ function dealDamage(target, amount){
   target.hp -= (amount - absorbed);
   return amount - absorbed;
 }
-// Resolve one card. actor/foe are fighter objects; bonus = combo bonus.
+// Resolve one card. actor/foe are fighter objects; bonus = flavor-chain bonus.
 function resolve(actor, foe, c, bonus, who){
   const amt = c.amount + bonus;
-  const tag = bonus>0 ? ` (combo +${bonus})` : "";
+  const tag = bonus>0 ? ` (chain +${bonus})` : "";
   if(c.kind==="damage"){
     const dealt = dealDamage(foe, amt);
-    log(who, `${c.icon} ${c.name}${tag}: ${amt} damage (${dealt} through shield).`);
-    if(c.name==="Tide Slap") draw(actor,1);
-    if(c.name==="Riptide"){ actor.shield+=3; log(who,"🛡️ Riptide leaves 3 Shield behind."); }
+    log(who, `${c.icon} ${c.name}${tag}: steals ${amt} ❤️ (${dealt} past the apron).`);
   } else if(c.kind==="shield"){
-    actor.shield += amt; log(who, `${c.icon} ${c.name}${tag}: +${amt} Shield.`);
+    actor.shield += amt; log(who, `${c.icon} ${c.name}${tag}: +${amt} 🧤 Apron guard.`);
   } else if(c.kind==="heal"){
     const healed = Math.min(MAX_HP-actor.hp, amt); actor.hp += healed;
-    log(who, `${c.icon} ${c.name}${tag}: restored ${healed} HP.`);
-    if(c.name==="Sap Feast") draw(actor,1);
+    log(who, `${c.icon} ${c.name}${tag}: restored ${healed} ❤️.`);
   } else if(c.kind==="burn"){
-    foe.burn += amt; log(who, `${c.icon} ${c.name}${tag}: applied ${amt} Burn.`);
-    if(c.name==="Bramble Trap"){ actor.shield+=4; log(who,"🛡️ Bramble Trap grants 4 Shield."); }
+    foe.burn += amt; log(who, `${c.icon} ${c.name}${tag}: ${amt} Too-spicy — someone needs milk.`);
   } else if(c.kind==="draw"){
-    draw(actor, amt); log(who, `${c.icon} ${c.name}${tag}: drew ${amt} cards.`);
+    draw(actor, amt); log(who, `${c.icon} ${c.name}${tag}: drew ${amt} recipe cards.`);
   }
+  if(c.rider==="draw1") draw(actor,1);
+  if(c.rider==="guard3"){ actor.shield+=3; log(who,"🧤 Tamarind Splash leaves 3 Apron guard."); }
+  if(c.rider==="guard4"){ actor.shield+=4; log(who,"🧤 Caramel Trap grants 4 Apron guard."); }
+  return amt;
 }
 function checkEnd(){
   if(S.foe.hp<=0 || S.you.hp<=0){
     S.over = true;
     const won = S.foe.hp<=0 && S.you.hp>0;
-    document.getElementById("endEmoji").textContent = won ? "🏆" : "🦉";
-    document.getElementById("endTitle").textContent = won ? "Victory!" : "Defeat";
+    document.getElementById("endEmoji").textContent = won ? "🏆🍢" : "🦝";
+    document.getElementById("endTitle").textContent = won ? "Sold Out — You Win!" : "Auntie Wins the Crowd";
     document.getElementById("endText").textContent = won
-      ? `The Sage Owl bows. You win on turn ${S.turn} with ${Math.max(S.you.hp,0)} HP to spare!`
-      : `The Owl hoots softly. You fell on turn ${S.turn}. Shuffle up and try again!`;
+      ? `Auntie Raccoon tips her cap. Your stall wins the night on turn ${S.turn} with ${Math.max(S.you.hp,0)} ❤️ to spare!`
+      : `The crowd drifts to Auntie's stall. You fell on turn ${S.turn}. Same time tomorrow night?`;
     document.getElementById("overlay").classList.add("show");
-    setStatus(won ? "🏆 You win the duel!" : "🦉 The Sage Owl wins this time.");
-    log("sys", won ? "🏆 Victory!" : "🦉 Defeat.");
+    setStatus(won ? "🏆 Your stall sold out first!" : "🦝 Auntie Raccoon wins this night.");
+    log("sys", won ? "🏆 Victory!" : "🦝 Defeat.");
+    if(won) confettiBurst();
     render(); return true;
   }
   return false;
@@ -206,36 +259,72 @@ function playCard(index){
   if(!c || c.cost > S.energy) return;
   S.energy -= c.cost;
   S.you.hand.splice(index,1); S.you.discard.push(c);
-  // combo chain: same element as previous card this turn
+  // flavor chain: same flavor as previous card this turn
   if(S.chainElem === c.elem){ S.chainCount++; } else { S.chainElem = c.elem; S.chainCount = 1; }
   const bonus = S.chainCount>=3 ? 4 : (S.chainCount===2 ? 2 : 0);
-  resolve(S.you, S.foe, c, bonus, "you");
-  shake("foeBox");
+  const amt = resolve(S.you, S.foe, c, bonus, "you");
+  juice("foeBox", c, amt, bonus);
   render();
   checkEnd();
 }
-function shake(id){ const el=document.getElementById(id); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+// ---------- juice: shake + floating number over the hit stall ----------
+function juice(boxId, c, amt, bonus){
+  const el=document.getElementById(boxId);
+  el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+  const r=el.getBoundingClientRect();
+  const n=document.createElement("div");
+  n.className="float-num";
+  n.textContent = (c.kind==="damage" ? `-${amt} ❤️` : c.kind==="heal" ? `+${amt} ❤️` : `${c.icon} ${amt}`) + (bonus?` 🔗+${bonus}`:"");
+  n.style.color = c.kind==="damage" ? "#ff8fa3" : "#9bf0c0";
+  n.style.left = (r.left + r.width/2 - 40 + (Math.random()*40-20)) + "px";
+  n.style.top = (r.top + 30) + "px";
+  document.body.appendChild(n);
+  setTimeout(()=>n.remove(), 1050);
+}
+// ---------- tiny hand-written confetti (canvas particles) ----------
+function confettiBurst(){
+  const cv=document.getElementById("confetti"), ctx=cv.getContext("2d");
+  cv.width=innerWidth; cv.height=innerHeight;
+  const colors=["#ffd166","#ef476f","#06d6a0","#4cc9f0","#fff3d6"];
+  const parts=Array.from({length:160},()=>({
+    x:innerWidth/2+(Math.random()-0.5)*innerWidth*0.7, y:-20-Math.random()*innerHeight*0.3,
+    vx:(Math.random()-0.5)*3, vy:2+Math.random()*4, s:5+Math.random()*7,
+    rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3,
+    color:colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const t0=performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const p of parts){
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.vy+=0.03;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62); ctx.restore();
+    }
+    if(t-t0<2600) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
 
 function endTurn(){
   if(S.over || S.busy) return;
   S.busy = true; render();
-  setStatus("🦉 The Sage Owl is thinking…");
+  setStatus("🦝 Auntie Raccoon is plating something…");
   setTimeout(foeTurn, 650);
 }
 function applyBurn(f, who){
   if(f.burn>0){
     const dealt = dealDamage(f, f.burn);
-    log("sys", `🔥 Burn sears ${who} for ${f.burn} (${dealt} through shield).`);
+    log("sys", `🌶️ Too-spicy stings ${who} for ${f.burn} (${dealt} past the apron).`);
     f.burn = Math.max(0, f.burn-1);
   }
 }
 function foeTurn(){
-  applyBurn(S.foe, "the Owl");
+  applyBurn(S.foe, "Auntie");
   if(checkEnd()){ S.busy=false; return; }
   let energy = ENERGY_PER_TURN, chainElem=null, chainCount=0, guard=0;
   const step = () => {
     if(checkEnd()){ S.busy=false; return; }
-    // AI: prefer lethal damage, heal when low, else best value affordable card
+    // AI: prefer lethal damage, heal when low, else best value affordable card;
+    // small bonus for continuing its own flavor chain.
     const affordable = S.foe.hand.map((c,i)=>[c,i]).filter(([c])=>c.cost<=energy);
     if(affordable.length===0 || guard++>8){ finishFoeTurn(); return; }
     affordable.sort((a,b)=>score(b[0])-score(a[0]));
@@ -245,28 +334,31 @@ function foeTurn(){
     S.foe.hand.splice(idx,1); S.foe.discard.push(c);
     if(chainElem===c.elem){ chainCount++; } else { chainElem=c.elem; chainCount=1; }
     const bonus = chainCount>=3 ? 4 : (chainCount===2 ? 2 : 0);
-    resolve(S.foe, S.you, c, bonus, "foe");
-    shake("youBox"); render();
+    const amt = resolve(S.foe, S.you, c, bonus, "foe");
+    juice("youBox", c, amt, bonus);
+    render();
     setTimeout(step, 700);
   };
   function score(c){
-    if(c.kind==="damage") return c.amount + (c.amount>=S.you.hp+S.you.shield ? 100 : 0);
-    if(c.kind==="heal") return S.foe.hp<=12 ? c.amount+4 : 1;
-    if(c.kind==="shield") return S.foe.shield<4 ? c.amount*0.8 : 2;
-    if(c.kind==="burn") return c.amount*2.2;
-    if(c.kind==="draw") return 4;
-    return 0;
+    let v = 0;
+    if(c.kind==="damage") v = c.amount + (c.amount>=S.you.hp+S.you.shield ? 100 : 0);
+    else if(c.kind==="heal") v = S.foe.hp<=12 ? c.amount+4 : 1;
+    else if(c.kind==="shield") v = S.foe.shield<4 ? c.amount*0.8 : 2;
+    else if(c.kind==="burn") v = c.amount*2.2;
+    else if(c.kind==="draw") v = 4;
+    if(chainElem===c.elem && chainCount>=1) v += 2.5; // chase the chain
+    return v;
   }
   step();
 }
 function finishFoeTurn(){
   draw(S.foe, Math.max(0, HAND_SIZE - S.foe.hand.length));
   S.turn++;
-  applyBurn(S.you, "you");
+  applyBurn(S.you, "your stall");
   S.energy = ENERGY_PER_TURN; S.chainElem=null; S.chainCount=0; S.busy=false;
   draw(S.you, Math.max(0, HAND_SIZE - S.you.hand.length));
   if(checkEnd()) return;
-  setStatus(`Turn ${S.turn} — your move.`);
+  setStatus(`Turn ${S.turn} — the crowd is hungry. Your move.`);
   log("sys", `— Turn ${S.turn} —`);
   render();
 }
@@ -274,8 +366,8 @@ function render(){
   const pct = f => Math.max(0, Math.min(100, f.hp/MAX_HP*100)) + "%";
   document.getElementById("youHp").style.width = pct(S.you);
   document.getElementById("foeHp").style.width = pct(S.foe);
-  document.getElementById("youHpText").textContent = `${Math.max(S.you.hp,0)} / ${MAX_HP} HP`;
-  document.getElementById("foeHpText").textContent = `${Math.max(S.foe.hp,0)} / ${MAX_HP} HP`;
+  document.getElementById("youHpText").textContent = `${Math.max(S.you.hp,0)} / ${MAX_HP} ❤️`;
+  document.getElementById("foeHpText").textContent = `${Math.max(S.foe.hp,0)} / ${MAX_HP} ❤️`;
   document.getElementById("youShield").textContent = S.you.shield;
   document.getElementById("foeShield").textContent = S.foe.shield;
   document.getElementById("foeBurn").textContent = S.foe.burn;
@@ -283,20 +375,28 @@ function render(){
   document.getElementById("energy").textContent = `${S.energy} / ${ENERGY_PER_TURN}`;
   document.getElementById("deckCount").textContent = S.you.deck.length;
   document.getElementById("combo").textContent = S.chainElem ? `${S.chainElem} ×${S.chainCount}` : "—";
+  document.getElementById("turnBadge").textContent = `Turn ${S.turn}`;
   document.getElementById("endTurn").disabled = S.busy || S.over;
   const hand = document.getElementById("hand");
   hand.innerHTML = "";
+  const mid = (S.you.hand.length-1)/2;
   S.you.hand.forEach((c,i)=>{
     const d=document.createElement("div");
-    d.className = "card " + c.elem + ((c.cost>S.energy||S.busy||S.over) ? " disabled" : "");
+    const chainable = S.chainElem===c.elem && S.chainCount>=1 && c.cost<=S.energy && !S.busy && !S.over;
+    const nextBonus = S.chainCount>=2 ? 4 : 2;
+    d.className = "card " + c.elem + ((c.cost>S.energy||S.busy||S.over) ? " disabled" : "") + (chainable ? " chainable" : "");
+    d.style.setProperty("--i", i);
+    d.style.setProperty("--tilt", ((i-mid)*2.4) + "deg");
+    d.style.setProperty("--lift", (Math.abs(i-mid)*5) + "px");
     d.innerHTML = `<div class="cost">${c.cost}</div><div class="icon">${c.icon}</div>` +
-      `<div class="name">${c.name}</div><div class="elem">${c.elem}</div><div class="text">${c.text}</div>`;
-    d.title = c.cost>S.energy ? "Not enough energy" : "Click to play";
+      `<div class="name">${c.name}</div><div class="flavor">${c.elem}</div><div class="text">${c.text}</div>` +
+      `<div class="bonus">🔗 chain bonus +${nextBonus}</div>`;
+    d.title = c.cost>S.energy ? "Not enough stove heat" : (chainable ? `Chain it! +${nextBonus} power` : "Click to serve");
     d.onclick = ()=>playCard(i);
     hand.appendChild(d);
   });
   if(S.you.hand.length===0){
-    hand.innerHTML = `<p style="align-self:center;color:#cbb8e8;font-style:italic">No cards in hand — end your turn to draw.</p>`;
+    hand.innerHTML = `<p style="align-self:center;font-style:italic">Tray's empty — ring the bell to draw fresh recipes.</p>`;
   }
 }
 document.getElementById("endTurn").onclick = endTurn;

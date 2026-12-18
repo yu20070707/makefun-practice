@@ -1,1 +1,15 @@
-let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const seen=new Map();for(const o of JSON.parse(s))if(!seen.has(o.id))seen.set(o.id,o);process.stdout.write(JSON.stringify([...seen.values()].sort((a,b)=>a.id-b.id)))});
+// Read stdin fully; strip a UTF-8 BOM and tolerate empty input (-> []).
+// One pass with a Map keeps the FIRST object per id; Map keys use
+// SameValueZero, so -0 and 0 are the same id and dedupe together.
+// Comparator (a>b)-(a<b) instead of a-b: subtraction can overflow/lose
+// precision on huge ids and flip the sign. All fields are preserved
+// because we keep the original objects. Nothing but JSON hits stdout.
+let s="";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data",d=>s+=d).on("end",()=>{
+  s=s.replace(/^\uFEFF/,"").trim();
+  const seen=new Map();
+  for(const o of s?JSON.parse(s):[]) if(!seen.has(o.id)) seen.set(o.id,o);
+  const out=[...seen.values()].sort((a,b)=>(a.id>b.id)-(a.id<b.id));
+  process.stdout.write(JSON.stringify(out));
+});
